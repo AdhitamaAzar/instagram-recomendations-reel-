@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IG Reels Theme Recommender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0f1117;
+      --surface: #161b27;
+      --card:    #1c2333;
+      --border:  #252d3d;
+      --accent:  #6366f1;  /* indigo */
+      --green:   #34d399;
+      --muted:   #3d4a60;
+      --label:   #7c8fa6;
+      --text:    #dde4f0;
+      --white:   #ffffff;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── PAGE WRAPPER ─────────────────────────────── */
+    .page {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 52px 20px 80px;
+    }
+
+    /* ── HEADER ──────────────────────────────────── */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.25);
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--label);
+      line-height: 1.65;
+      margin-bottom: 36px;
+    }
+
+    /* ── CARD ────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* ── GRID ────────────────────────────────────── */
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+    @media(max-width:480px) { .g2,.g3 { grid-template-columns:1fr; } }
+
+    /* ── FIELD ───────────────────────────────────── */
+    .f { display: flex; flex-direction: column; gap: 6px; }
+
+    .f label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--label);
+    }
+
+    .f input[type="number"],
+    .f select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+      -webkit-appearance: none;
+      transition: border-color .15s;
+    }
+
+    .f input:focus, .f select:focus { border-color: var(--accent); }
+    .f select option { background: #1c2333; }
+
+    /* ── SLIDER ──────────────────────────────────── */
+    .srow { display: flex; align-items: center; gap: 10px; }
+
+    .f input[type="range"] {
+      flex: 1; -webkit-appearance: none;
+      height: 3px; border-radius: 99px;
+      background: var(--border); outline: none;
+      cursor: pointer; border: none; padding: 0;
+    }
+
+    .f input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .sval {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .sep { height: 1px; background: var(--border); margin: 18px 0; }
+
+    /* ── HIGHLIGHT BOX (reels section) ──────────── */
+    .highlight-card {
+      background: rgba(99,102,241,0.06);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 14px;
+    }
+
+    .highlight-card .card-title { color: var(--accent); }
+
+    /* ── BUTTON ──────────────────────────────────── */
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      border: none;
+      border-radius: 9px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn:hover   { opacity: .88; transform: translateY(-1px); }
+    .btn:active  { transform: translateY(0); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    /* ── HASIL ───────────────────────────────────── */
+    #hasil { display: none; margin-top: 14px; }
+
+    @keyframes up {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .hasil-card { animation: up .3s ease; }
+
+    /* Top recommendation */
+    .top-rec {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      background: rgba(99,102,241,0.07);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .top-icon { font-size: 38px; line-height: 1; flex-shrink: 0; }
+
+    .top-info {}
+    .top-sub {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 3px;
+    }
+
+    .top-tema {
+      font-size: 22px; font-weight: 700;
+      color: var(--white); margin-bottom: 4px;
+    }
+
+    .top-conf {
+      font-size: 12px; color: var(--label);
+    }
+
+    .top-conf strong { color: var(--green); }
+
+    /* Top 3 cards */
+    .top3-title {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 12px;
+    }
+
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media(max-width:420px) { .top3-grid { grid-template-columns: 1fr; } }
+
+    .top3-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    .top3-item.rank1 {
+      border-color: rgba(99,102,241,0.4);
+      background: rgba(99,102,241,0.07);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: -8px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px; font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+
+    .top3-icon { font-size: 26px; margin-bottom: 6px; }
+    .top3-nama { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+    .top3-pct  {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; color: var(--accent);
+    }
+
+    /* All tema bars */
+    .bars-title {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 12px;
+    }
+
+    .bar-row {
+      display: flex; align-items: center;
+      gap: 10px; margin-bottom: 9px;
+    }
+
+    .bar-lbl {
+      width: 68px; font-size: 12px;
+      font-weight: 500; color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .bar-lbl.top1 { color: var(--accent); font-weight: 600; }
+
+    .bar-track {
+      flex: 1; height: 5px;
+      background: var(--border);
+      border-radius: 99px; overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      width: 0; transition: width .85s cubic-bezier(.4,0,.2,1);
+    }
+
+    .bar-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: var(--muted);
+      width: 38px; text-align: right; flex-shrink: 0;
+    }
+
+    .bar-pct.top1 { color: var(--accent); }
+
+    /* Alasan */
+    .alasan {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: rgba(52,211,153,0.05);
+      border: 1px solid rgba(52,211,153,0.15);
+      border-radius: 10px;
+    }
+
+    .alasan-ttl {
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--green); margin-bottom: 6px;
+    }
+
+    .alasan-txt {
+      font-size: 13px; color: var(--label); line-height: 1.65;
+    }
+
+    /* Spinner */
+    .spin {
+      display: inline-block;
+      width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: rot .5s linear infinite;
+    }
+
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="tag">🎬 Machine Learning · RPL SMK</div>
+  <h1>Reels Theme Recommender</h1>
+  <p class="subtitle">
+    Isi berapa lama kamu nonton Reels dan kebiasaan Instagram-mu.
+    Model AI akan merekomendasikan tema konten yang paling cocok di FYP kamu.
+  </p>
+
+  <form id="frm">
+
+    <!-- REELS BEHAVIOR — highlighted -->
+    <div class="highlight-card">
+      <div class="card-title">🎬 Kebiasaan Menonton Reels</div>
+      <div class="g2">
+
+        <div class="f">
+          <label>Menit nonton Reels per hari</label>
+          <div class="srow">
+            <input type="range" name="time_reels" min="0" max="300" value="30"
+                   oninput="sv('r_tr',this.value,' mnt')" />
+            <span class="sval" id="r_tr">30 mnt</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Jumlah Reels ditonton per hari</label>
+          <div class="srow">
+            <input type="range" name="reels_watched" min="0" max="400" value="40"
+                   oninput="sv('r_rw',this.value,'x')" />
+            <span class="sval" id="r_rw">40x</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Rata-rata durasi satu sesi (menit)</label>
+          <div class="srow">
+            <input type="range" name="session_length" min="1" max="60" value="12"
+                   oninput="sv('r_sl',this.value,' mnt')" />
+            <span class="sval" id="r_sl">12 mnt</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Waktu di Explore per hari (menit)</label>
+          <div class="srow">
+            <input type="range" name="time_explore" min="0" max="120" value="15"
+                   oninput="sv('r_te',this.value,' mnt')" />
+            <span class="sval" id="r_te">15 mnt</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AKTIVITAS IG LAINNYA -->
+    <div class="card">
+      <div class="card-title">Aktivitas Instagram Lainnya</div>
+      <div class="g2">
+
+        <div class="f">
+          <label>Total menit di IG per hari</label>
+          <div class="srow">
+            <input type="range" name="daily_minutes" min="5" max="480" value="60"
+                   oninput="sv('r_dm',this.value,' mnt')" />
+            <span class="sval" id="r_dm">60 mnt</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Buka IG berapa kali per hari</label>
+          <div class="srow">
+            <input type="range" name="sessions" min="1" max="30" value="5"
+                   oninput="sv('r_ss',this.value,'x')" />
+            <span class="sval" id="r_ss">5x</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Waktu di Feed per hari (menit)</label>
+          <div class="srow">
+            <input type="range" name="time_feed" min="0" max="120" value="20"
+                   oninput="sv('r_tf',this.value,' mnt')" />
+            <span class="sval" id="r_tf">20 mnt</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Like diberikan per hari</label>
+          <div class="srow">
+            <input type="range" name="likes_day" min="0" max="200" value="20"
+                   oninput="sv('r_lk',this.value,'x')" />
+            <span class="sval" id="r_lk">20x</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Komentar ditulis per hari</label>
+          <div class="srow">
+            <input type="range" name="comments_day" min="0" max="60" value="5"
+                   oninput="sv('r_cm',this.value,'x')" />
+            <span class="sval" id="r_cm">5x</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Stories dilihat per hari</label>
+          <div class="srow">
+            <input type="range" name="stories_viewed" min="0" max="200" value="20"
+                   oninput="sv('r_sv',this.value,'x')" />
+            <span class="sval" id="r_sv">20x</span>
+          </div>
+        </div>
+
+        <div class="f">
+          <label>Postingan dibuat per minggu</label>
+          <div class="srow">
+            <input type="range" name="posts_week" min="0" max="30" value="2"
+                   oninput="sv('r_pw',this.value,'x')" />
+            <span class="sval" id="r_pw">2x</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PROFIL -->
+    <div class="card">
+      <div class="card-title">Profil Kamu</div>
+      <div class="g3" style="margin-bottom:14px;">
+        <div class="f">
+          <label>Umur</label>
+          <input type="number" name="age" value="17" min="13" max="80" />
+        </div>
+        <div class="f">
+          <label>Jenis Kelamin</label>
+          <select name="gender">
+            <option value="Male">Laki-laki</option>
+            <option value="Female">Perempuan</option>
+            <option value="Non-binary">Non-binary</option>
+            <option value="Prefer not to say">Lainnya</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>Domisili</label>
+          <select name="urban_rural">
+            <option value="Urban">Kota</option>
+            <option value="Suburban">Pinggiran</option>
+            <option value="Rural">Desa</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>Status</label>
+          <select name="employment_status">
+            <option value="Student">Pelajar</option>
+            <option value="Full-time employed">Karyawan</option>
+            <option value="Part-time">Part-time</option>
+            <option value="Freelancer">Freelancer</option>
+            <option value="Unemployed">Tidak Bekerja</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>Penghasilan</label>
+          <select name="income_level">
+            <option value="Low">Rendah</option>
+            <option value="Lower-middle">Menengah Bawah</option>
+            <option value="Middle" selected>Menengah</option>
+            <option value="Upper-middle">Menengah Atas</option>
+            <option value="High">Tinggi</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>Pendidikan</label>
+          <select name="education_level">
+            <option value="High school">SMA/SMK</option>
+            <option value="Some college">D1/D2/D3</option>
+            <option value="Bachelor's" selected>S1</option>
+            <option value="Master's">S2</option>
+            <option value="Other">Lainnya</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="card-title">Gaya Hidup</div>
+      <div class="g2">
+        <div class="f">
+          <label>Jam tidur per malam</label>
+          <div class="srow">
+            <input type="range" name="sleep_hours" min="3" max="12" value="7"
+                   oninput="sv('r_sh',this.value,' jam')" />
+            <span class="sval" id="r_sh">7 jam</span>
+          </div>
+        </div>
+        <div class="f">
+          <label>Level kebahagiaan (1–10)</label>
+          <div class="srow">
+            <input type="range" name="happiness" min="1" max="10" value="7"
+                   oninput="sv('r_hp',this.value,'')" />
+            <span class="sval" id="r_hp">7</span>
+          </div>
+        </div>
+        <div class="f">
+          <label>Level stres (1–40)</label>
+          <div class="srow">
+            <input type="range" name="stress" min="1" max="40" value="10"
+                   oninput="sv('r_st',this.value,'')" />
+            <span class="sval" id="r_st">10</span>
+          </div>
+        </div>
+        <div class="f">
+          <label>Jumlah hobi</label>
+          <div class="srow">
+            <input type="range" name="hobbies" min="0" max="10" value="3"
+                   oninput="sv('r_hb',this.value,'')" />
+            <span class="sval" id="r_hb">3</span>
+          </div>
+        </div>
+        <div class="f">
+          <label>Olahraga per minggu (jam)</label>
+          <div class="srow">
+            <input type="range" name="exercise" min="0" max="20" value="3"
+                   oninput="sv('r_ex',this.value,' jam')" />
+            <span class="sval" id="r_ex">3 jam</span>
+          </div>
+        </div>
+        <div class="f">
+          <label>Buku dibaca per tahun</label>
+          <div class="srow">
+            <input type="range" name="books" min="0" max="30" value="5"
+                   oninput="sv('r_bk',this.value,'x')" />
+            <span class="sval" id="r_bk">5x</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <button type="submit" class="btn" id="btnSubmit">
+          Cari Tema Reels Untukku
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- HASIL -->
+  <div id="hasil">
+    <div class="card hasil-card">
+      <div class="card-title">Hasil Rekomendasi</div>
+
+      <!-- Rekomendasi utama -->
+      <div class="top-rec">
+        <div class="top-icon" id="hIcon">🍕</div>
+        <div class="top-info">
+          <div class="top-sub">Tema Reels Terbaik Untukmu</div>
+          <div class="top-tema" id="hTema">Food</div>
+          <div class="top-conf">Keyakinan model: <strong id="hConf">—</strong></div>
+        </div>
+      </div>
+
+      <!-- Top 3 -->
+      <div class="top3-title">Top 3 Tema Rekomendasi</div>
+      <div class="top3-grid" id="top3Grid"></div>
+
+      <!-- All bars -->
+      <div class="bars-title">Probabilitas Semua Tema</div>
+      <div id="allBars"></div>
+
+      <!-- Alasan -->
+      <div class="alasan">
+        <div class="alasan-ttl">Kenapa tema ini?</div>
+        <div class="alasan-txt" id="hAlasan">—</div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>Tugas Akhir 1 · Machine Learning · Kelas XI RPL</footer>
+</div>
+
+<script>
+  function sv(id, val, sfx) {
+    document.getElementById(id).textContent = val + sfx;
+  }
+
+  const ICON = {
+    Food:    '🍕',
+    Travel:  '✈️',
+    Tech:    '💻',
+    Fashion: '👗',
+    Art:     '🎨',
+    Music:   '🎵',
+    Fitness: '💪',
+    Other:   '🌟',
+  };
+
+  const COLOR = {
+    Food:    '#f97316',
+    Travel:  '#06b6d4',
+    Tech:    '#6366f1',
+    Fashion: '#ec4899',
+    Art:     '#a855f7',
+    Music:   '#eab308',
+    Fitness: '#22c55e',
+    Other:   '#94a3b8',
+  };
+
+  const ALASAN = {
+    Food:    'Profil dan kebiasaan menontonmu cocok dengan konten <strong>makanan</strong>. Reels bertema resep, kuliner lokal, food review, dan mukbang kemungkinan besar akan banyak muncul di FYP-mu.',
+    Travel:  'Kebiasaan menontonmu mengarah ke konten <strong>perjalanan dan wisata</strong>. Reels destinasi, tips backpacking, dan vlog perjalanan adalah yang paling cocok untukmu.',
+    Tech:    'Pola menontonmu sangat cocok dengan konten <strong>teknologi</strong>. Reels tips HP, review gadget, coding, dan berita AI kemungkinan akan mendominasi FYP-mu.',
+    Fashion: 'Profilmu sangat sesuai dengan konten <strong>fashion dan gaya hidup</strong>. Reels OOTD, styling tips, thrift haul, dan tren pakaian cocok untukmu.',
+    Art:     'Kebiasaanmu menunjukkan ketertarikan ke konten <strong>seni dan kreativitas</strong>. Reels digital art, sketsa, DIY craft, dan proses melukis akan cocok di FYP-mu.',
+    Music:   'Profil menontonmu cocok dengan konten <strong>musik</strong>. Reels cover lagu, dance challenge, behind the scenes artis, dan konten musisi akan sering muncul.',
+    Fitness: 'Kebiasaanmu mengarah ke konten <strong>olahraga dan kesehatan</strong>. Reels workout, tips diet, motivasi gym, dan healthy lifestyle cocok untuk FYP-mu.',
+    Other:   'Profil menontonmu cukup beragam. Algoritma akan terus mempelajari konten apa yang paling kamu nikmati dari berbagai kategori.',
+  };
+
+  document.getElementById('frm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Menganalisis...';
+
+    const fd = new FormData(this);
+    const data = {};
+    fd.forEach((v, k) => data[k] = v);
+
+    try {
+      const res    = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const result = await res.json();
+      if (!result.success) throw new Error(result.error);
+
+      const tema = result.tema_utama;
+
+      // Isi header
+      document.getElementById('hIcon').textContent  = ICON[tema] || '🌟';
+      document.getElementById('hTema').textContent  = tema;
+      document.getElementById('hConf').textContent  = result.confidence + '%';
+      document.getElementById('hAlasan').innerHTML  = ALASAN[tema] || '';
+
+      // Top 3
+      const grid = document.getElementById('top3Grid');
+      grid.innerHTML = '';
+      result.top3.forEach(([t, pct], i) => {
+        const el = document.createElement('div');
+        el.className = 'top3-item' + (i === 0 ? ' rank1' : '');
+        el.innerHTML = `
+          ${i === 0 ? '<div class="rank-badge">#1</div>' : ''}
+          <div class="top3-icon">${ICON[t]||'🌟'}</div>
+          <div class="top3-nama">${t}</div>
+          <div class="top3-pct">${pct}%</div>`;
+        grid.appendChild(el);
+      });
+
+      // All bars
+      const bars = document.getElementById('allBars');
+      bars.innerHTML = '';
+      const sorted = Object.entries(result.semua_tema).sort((a,b) => b[1]-a[1]);
+      sorted.forEach(([t, pct]) => {
+        const isTop = t === tema;
+        const row   = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <span class="bar-lbl ${isTop?'top1':''}">${ICON[t]||''} ${t}</span>
+          <div class="bar-track">
+            <div class="bar-fill" data-w="${pct}"
+                 style="background:${COLOR[t]||'#888'}"></div>
+          </div>
+          <span class="bar-pct ${isTop?'top1':''}">${pct}%</span>`;
+        bars.appendChild(row);
+      });
+
+      const hasil = document.getElementById('hasil');
+      hasil.style.display = 'block';
+      hasil.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      setTimeout(() => {
+        document.querySelectorAll('.bar-fill').forEach(el => {
+          el.style.width = el.dataset.w + '%';
+        });
+      }, 80);
+
+    } catch(err) {
+      alert('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Cari Tema Reels Untukku';
+    }
+  });
+</script>
+</body>
+</html>
